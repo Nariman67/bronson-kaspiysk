@@ -1,65 +1,17 @@
 (function () {
   'use strict';
 
-  var OPEN = 10, CLOSE = 20;
-  var BOOK = 'https://n278955.yclients.ru/company/270333/personal/select-services?o=m';
-
-  /* имя, дательный падеж, номер в YCLIENTS, подпись */
-  var TEAM = [
-    ['marat', 'Марат', 'Марату', 3807335, '112 отзывов'],
-    ['gulya', 'Гуля', 'Гуле', 1366235, '324 отзыва'],
-    ['timur', 'Тимур', 'Тимуру', 3057263, '104 отзыва'],
-    ['islam', 'Ислам', 'Исламу', 5381730, 'Топ-барбер'],
-    ['asya', 'Ася', 'Асе', 5655405, 'Топ-барбер'],
-    ['dzhamal', 'Джамал', 'Джамалу', 5974293, 'Топ-барбер'],
-    ['sayad', 'Саяд', 'Саяду', 3804766, 'Маникюр и педикюр']
-  ];
-
-  /* услуга, цена, время как в YCLIENTS */
-  var PRICES = [
-    ['hair', 'Стрижки', [
-      ['Стрижка', 1600, '45 минут'],
-      ['Стрижка и борода', 3000, 'полтора часа'],
-      ['Стрижка ножницами', 1800, 'час'],
-      ['Под машинку, две насадки', 900, '30 минут'],
-      ['Под машинку, одна насадка', 700],
-      ['Окантовка с подборкой', 800, '30 минут'],
-      ['Окантовка по краевой', 400, '20 минут'],
-      ['Мытьё и укладка', 600, '15 минут']]],
-    ['beard', 'Борода', [
-      ['Усы и борода', 1400, '30 минут'],
-      ['Бритьё опасным лезвием', 1600, '45 минут'],
-      ['Бритьё головы шейвером', 1000, '30 минут'],
-      ['Бритьё бороды шейвером', 800, '30 минут'],
-      ['Камуфляж седины, борода', 1100, '30 минут'],
-      ['Камуфляж седины, голова', 1200, '45 минут']]],
-    ['care', 'Уход', [
-      ['Детокс бороды и лица', 1200, '20 минут'],
-      ['SPA-процедура London', 1500],
-      ['Чёрная маска', 1500],
-      ['SPA для головы', 800, '15 минут'],
-      ['SPA для лица', 800, '15 минут'],
-      ['Воск', 500, '15 минут'],
-      ['Воск, нос и уши', 300, '15 минут']]],
-    ['nails', 'Ногти', [
-      ['Маникюр', 1500],
-      ['Педикюр', 2000]]]
-  ];
-
-  var WALL = [
-    'Барбер стрижёт ножницами', 'Три мастера за работой', 'Ножницы и машинка', 'Мастер поправляет бороду',
-    'Лев на стене зала', 'Готовая борода', 'Инструменты на столике', 'Стрижка машинкой',
-    'Мастер и гость у зеркала', 'Борода и ножницы крупно', 'Косметика под лампами', 'Мастер стрижёт гостя'
-  ];
-
+  var OPEN = 10, CLOSE = 20, Y = 'https://n278955.yclients.ru/company/270333/personal/';
   var root = document.documentElement;
   var $ = function (q, r) { return Array.prototype.slice.call((r || document).querySelectorAll(q)); };
-  var one = function (q) { return document.querySelector(q); };
+  var one = function (q, r) { return (r || document).querySelector(q); };
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phone = matchMedia('(max-width: 900px)');
+  var DATA = JSON.parse(document.getElementById('data').textContent);
 
-  /* ---------- часы работы и столбик ---------- */
+  /* ---------- hours and the barber's pole ---------- */
 
-  function now() { /* Каспийск живёт по московскому времени */
+  function now() { /* Kaspiysk lives by Moscow time */
     var d = new Date(Date.now() + 3 * 36e5);
     var set = /[?&]d=(\d{4})-(\d\d)-(\d\d)(?:T(\d\d))?/.exec(location.search);
     if (set) d = new Date(Date.UTC(+set[1], set[2] - 1, +set[3], set[4] ? +set[4] : d.getUTCHours(), d.getUTCMinutes()));
@@ -71,20 +23,14 @@
   }
   function stripes(colors, w, h) {
     var s = '', step = 12, y, i = 0;
-    for (y = -48; y < h + 72; y += step, i++) {
-      s += '<path fill="' + colors[i % colors.length] + '" d="M0 ' + (y + w * 0.7) + 'L' + w + ' ' + y + 'v' + (step + 0.3) + 'L0 ' + (y + w * 0.7 + step) + 'z"/>';
-    }
+    for (y = -48; y < h + 72; y += step, i++) s += '<path fill="' + colors[i % colors.length] + '" d="M0 ' + (y + w * 0.7) + 'L' + w + ' ' + y + 'v' + (step + 0.3) + 'L0 ' + (y + w * 0.7 + step) + 'z"/>';
     return '<g class="roll' + (colors.length > 2 ? ' roll--4' : '') + '">' + s + '</g>';
   }
   function pole(cane) {
-    if (cane) {
-      var p = 'M11 89V27a15 15 0 0 1 30 0v9';
-      return '<svg viewBox="0 0 52 100" aria-hidden="true"><mask id="pm"><path d="' + p + '" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/></mask>' +
-        '<g mask="url(#pm)">' + stripes(['#F7F6F1', '#A81A17'], 52, 100) + '</g></svg>';
-    }
-    return '<svg viewBox="0 0 40 100" aria-hidden="true"><clipPath id="pm"><path d="M7 20h26v60H7z"/></clipPath>' +
-      '<g clip-path="url(#pm)">' + stripes(['#F7F6F1', '#A81A17', '#F7F6F1', '#2F4A7C'], 40, 100) + '</g>' +
-      '<path fill="currentColor" d="M3 14h34v7H3zM3 79h34v7H3zM8 14a12 12 0 0 1 24 0zM8 86a12 12 0 0 0 24 0z"/></svg>';
+    if (cane) return '<svg viewBox="0 0 52 100" aria-hidden="true"><mask id="pm"><path d="M11 89V27a15 15 0 0 1 30 0v9" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/></mask>' +
+      '<g mask="url(#pm)">' + stripes(['#EFE6D4', '#C9A463'], 52, 100) + '</g></svg>';
+    return '<svg viewBox="0 0 40 100" aria-hidden="true"><clipPath id="pm"><path d="M7 20h26v60H7z"/></clipPath><g clip-path="url(#pm)">' + stripes(['#EFE6D4', '#C9A463', '#EFE6D4', '#0B0A08'], 40, 100) + '</g>' +
+      '<path fill="#C9A463" d="M3 14h34v7H3zM3 79h34v7H3zM8 14a12 12 0 0 1 24 0zM8 86a12 12 0 0 0 24 0z"/></svg>';
   }
   var poleAt = one('.pole'), kind = null;
   function clock() {
@@ -94,57 +40,61 @@
     one('[data-open-1]').textContent = work ? 'Открыто' : 'Откроемся';
     one('[data-open-2]').textContent = work ? 'до\u00a0' + CLOSE + ':00' : 'в\u00a0' + OPEN + ':00';
     one('[data-ny]').textContent = !fest ? 'Каждый день с\u00a010 до\u00a020' :
-      t.m === 1 ? 'С Новым годом!' : t.d === 31 ? 'С наступающим!' : 'До Нового года ' + days(31 - t.d) + ', запись открыта';
+      t.m === 1 ? 'С Новым годом!' : t.d === 31 ? 'С наступающим!' : 'До Нового года ' + days(31 - t.d);
   }
-  clock();
-  setInterval(clock, 30000);
+  clock(); setInterval(clock, 30000);
 
-  /* ---------- мастера ---------- */
+  /* ---------- the light ---------- */
 
-  var team = one('[data-team]');
-  team.innerHTML = TEAM.map(function (m) {
-    return '<li><a href="' + BOOK + m[3] + '" target="_blank" rel="noopener" aria-label="Записаться к ' + m[2] + '">' +
-      '<img src="img/m-' + m[0] + '.webp" width="680" height="1040" alt="" loading="lazy" draggable="false">' +
-      '<span class="team__t"><b>' + m[1] + '</b><span class="team__more"><small>' + m[4] + '</small>' +
-      '<span class="btn btn--red">Записаться к&nbsp;' + m[2] + '</span></span></span></a></li>';
-  }).join('');
-  var cards = $('li', team);
-  function pick(el) { cards.forEach(function (c) { c.classList.toggle('is-on', c === el); }); }
-  pick(cards[1]);
-  cards.forEach(function (c) {
-    c.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pick(c); });
-    c.addEventListener('focusin', function () { pick(c); });
-    /* на большом сенсорном экране первый тап раскрывает, второй записывает */
-    c.addEventListener('click', function (e) {
-      if (matchMedia('(min-width: 901px)').matches && !c.classList.contains('is-on')) { e.preventDefault(); pick(c); }
-    });
+  /* the lion is drawn from the tip of the shield up, the crown is last */
+  (function () {
+    var G = 20, all = 0, run = 0, g = [];
+    var parts = document.getElementById('crest-path').getAttribute('d').match(/M[^z]*z/g).map(function (d) {
+      var p = /M(-?[\d.]+) (-?[\d.]+)/.exec(d); all += d.length;
+      return [Math.hypot((p[1] - 200) * .7, p[2] - 371), d];
+    }).sort(function (a, b) { return a[0] - b[0]; });
+    parts.forEach(function (p) { var i = Math.min(G - 1, Math.floor(run / all * G)); g[i] = (g[i] || '') + p[1]; run += p[1].length; });
+    one('[data-draw]').innerHTML = g.filter(Boolean).map(function (d, i) { return '<path pathLength="1" style="--i:' + i + '" d="' + d + '"/>'; }).join('');
+  })();
+
+  var hero = one('.hero'), hall = document.getElementById('hall'), lit = false;
+  function light() { if (!lit) { lit = true; hero.classList.add('on'); } }
+  if (hall.decode) hall.decode().then(light, light); else light();
+  setTimeout(light, 2500);
+  one('[data-light]').addEventListener('click', function () {
+    hero.classList.remove('on'); lit = false;
+    setTimeout(light, 450);
   });
 
-  /* ---------- цены ---------- */
+  /* ---------- masters ---------- */
 
-  var tabs = one('[data-tabs]'), lists = one('[data-lists]'), pics = one('[data-pics]');
-  tabs.innerHTML = PRICES.map(function (c, i) {
-    return '<button role="tab" type="button" id="tab-' + c[0] + '" aria-controls="list-' + c[0] + '" aria-selected="' + !i + '"' + (i ? ' tabindex="-1"' : '') + '>' + c[1] + '</button>';
-  }).join('');
-  lists.innerHTML = PRICES.map(function (c, i) {
-    return '<ul role="tabpanel" style="--n:' + c[2].length + '" id="list-' + c[0] + '" aria-labelledby="tab-' + c[0] + '"' + (i ? ' hidden' : '') + '>' + c[2].map(function (s) {
-      return '<li><span>' + s[0] + (s[2] ? '<small>' + s[2] + '</small>' : '') + '</span><b>' + String(s[1]).replace(/(\d)(\d{3})$/, '$1\u00a0$2') + '\u00a0₽</b></li>';
-    }).join('') + (c[0] === 'nails' ? '<li class="who">Делает Саяд</li>' : '') + '</ul>';
-  }).join('');
-  pics.innerHTML = PRICES.map(function (c, i) {
-    return '<img src="img/p-' + c[0] + '.webp" width="840" height="1300" alt="" loading="lazy"' + (i ? '' : ' class="is-on"') + '>';
-  }).join('');
-  var tb = $('button', tabs), ls = $('ul', lists), ps = $('img', pics), z = 1;
-  var go = one('.prices .btn--red'), any = go.href;
+  var big = one('[data-big]'), men = $('.man', big), minis = $('[data-pick]'), at = 0, wait = 0;
+  function mark(i) { at = i; minis.forEach(function (m, k) { m.classList.toggle('is-on', k === i); }); }
+  function show(i, smooth) {
+    if (phone.matches) {
+      big.scrollTo({ left: men[i].offsetLeft - (big.clientWidth - men[i].offsetWidth) / 2, behavior: smooth && !calm ? 'smooth' : 'auto' });
+      return;
+    }
+    if (i === at) return;
+    men[at].classList.remove('is-on'); men[i].classList.add('is-on'); mark(i);
+  }
+  minis.forEach(function (m, i) {
+    m.addEventListener('click', function () { clearTimeout(wait); show(i, true); });
+    m.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !phone.matches) { clearTimeout(wait); wait = setTimeout(show, 110, i); } });
+    m.addEventListener('pointerleave', function () { clearTimeout(wait); });
+  });
+  big.addEventListener('scroll', function () {
+    if (!phone.matches) return;
+    var c = big.scrollLeft + big.clientWidth / 2, best = 0, d = 1e9;
+    men.forEach(function (m, i) { var x = Math.abs(m.offsetLeft + m.offsetWidth / 2 - c); if (x < d) { d = x; best = i; } });
+    if (best !== at) { men[at].classList.remove('is-on'); men[best].classList.add('is-on'); mark(best); }
+  }, { passive: true });
+
+  /* ---------- prices ---------- */
+
+  var tb = $('[data-tabs] button'), ls = $('[data-lists] ul');
   function open(i, focus) {
-    if (tb[i].getAttribute('aria-selected') === 'true') return;
     tb.forEach(function (b, k) { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; ls[k].hidden = k !== i; });
-    ps.forEach(function (p, k) { if (k !== i) p.classList.remove('is-on'); });
-    ps[i].style.zIndex = ++z;
-    go.href = PRICES[i][0] === 'nails' ? BOOK + 3804766 : any;
-    go.textContent = PRICES[i][0] === 'nails' ? 'Записаться к\u00a0Саяду' : 'Выбрать время';
-    void ps[i].offsetWidth;
-    ps[i].classList.add('is-on');
     if (focus) tb[i].focus();
   }
   tb.forEach(function (b, i) {
@@ -155,17 +105,12 @@
     });
   });
 
-  /* ---------- вогнутая стена фотографий ---------- */
+  /* ---------- concave wall of photos ---------- */
 
-  var wall = one('[data-wall]');
-  wall.innerHTML = WALL.map(function (t, i) {
-    return '<img src="img/w-' + (i + 1) + '.webp" width="680" height="1020" alt="' + t + '" loading="lazy" draggable="false">';
-  }).join('');
-  var sh = $('img', wall), N = sh.length, pos = 0, vel = 0, drag = null, seen = false, wr = 0, wl = 0, R = 0, A = 0, goal = null;
-
+  var wall = one('[data-wall]'), sh = $('img', wall), N = sh.length, pos = 0, vel = 0, drag = null, seen = false, wr = 0, wl = 0, R = 0, A = 0, goal = null;
   function measure() {
     var w = sh[0].offsetWidth, vw = wall.clientWidth;
-    A = vw < 700 ? 20 : 17;                                   /* угол между соседями */
+    A = vw < 700 ? 20 : 17;                                   /* angle between neighbours */
     R = (w + (vw < 700 ? 10 : 16)) / 2 / Math.tan(A * Math.PI / 360);
     wall.style.perspective = Math.round(R * 1.02) + 'px';
     place();
@@ -187,16 +132,12 @@
       if (goal !== null) {
         pos += (goal - pos) * (1 - Math.exp(-dt * 9));
         if (Math.abs(goal - pos) < .002) { pos = goal; goal = null; }
-      } else {
-        vel += ((calm ? 0 : .16) - vel) * (1 - Math.exp(-dt * 1.6));
-        pos += vel * dt;
-      }
+      } else { vel += ((calm ? 0 : .16) - vel) * (1 - Math.exp(-dt * 1.6)); pos += vel * dt; }
     }
     place();
     if (!(calm && !drag && goal === null && Math.abs(vel) < .01)) wr = requestAnimationFrame(turn);
   }
   function spin() { if (!wr && seen) { wl = performance.now(); wr = requestAnimationFrame(turn); } }
-
   wall.addEventListener('pointerdown', function (e) {
     if (e.button) return;
     drag = { x: e.clientX, p: pos, lx: e.clientX, lt: e.timeStamp, id: e.pointerId }; vel = 0; goal = null; spin();
@@ -214,8 +155,7 @@
     if (e.timeStamp - drag.lt > 90) vel = 0;
     vel = Math.max(-3, Math.min(3, vel)); drag = null; wall.classList.remove('is-drag'); spin();
   }
-  wall.addEventListener('pointerup', drop);
-  wall.addEventListener('pointercancel', drop);
+  wall.addEventListener('pointerup', drop); wall.addEventListener('pointercancel', drop);
   wall.addEventListener('keydown', function (e) {
     var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (d) { e.preventDefault(); goal = Math.round(goal === null ? pos : goal) + d; vel = 0; spin(); }
@@ -224,7 +164,142 @@
   addEventListener('resize', measure);
   measure();
 
-  /* ---------- шапка и нижняя панель ---------- */
+  /* ---------- header ---------- */
 
-  new IntersectionObserver(function (e) { root.classList.toggle('past', !e[0].isIntersecting); }, { rootMargin: '-40% 0px 0px' }).observe(one('.hero__a'));
+  new IntersectionObserver(function (e) { root.classList.toggle('past', !e[0].isIntersecting); }, { rootMargin: '-70px 0px 0px' }).observe(one('.hero__in'));
+
+  /* ---------- windows: the phone's Back button closes them ---------- */
+
+  var opened = null, jump = null;
+  function openBox(box) {
+    if (opened || !box.showModal) return false;
+    opened = box; box.showModal(); root.style.overflow = 'hidden';
+    history.pushState({ box: 1 }, '');
+    return true;
+  }
+  function shut() { /* the page itself changes in popstate */ if (opened) history.back(); }
+  addEventListener('popstate', function () {
+    if (!opened) return;
+    var b = opened; opened = null; b.close(); root.style.overflow = '';
+    if (jump) { var j = jump; jump = null; requestAnimationFrame(function () { one(j).scrollIntoView(); }); }
+  });
+  $('dialog').forEach(function (d) { d.addEventListener('cancel', function (e) { e.preventDefault(); shut(); }); });
+  $('[data-close]').forEach(function (b) { b.addEventListener('click', shut); });
+  var menu = one('[data-menu-box]');
+  one('[data-menu]').addEventListener('click', function () { openBox(menu); });
+  $('a', menu).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); jump = a.getAttribute('href'); shut(); }); });
+
+  /* ---------- booking ---------- */
+
+  var S = {}, CAT = {};
+  DATA.cats.forEach(function (c) { c[2].forEach(function (s) { S[s[0]] = { id: s[0], n: s[1], p: s[2], m: s[3], y: s[4], g: s[5], c: c[0] }; }); CAT[c[0]] = c; });
+  var M = { any: { n: 'Кто раньше свободен', y: -1 } };
+  DATA.team.forEach(function (t) { M[t[0]] = { n: t[1], d: t[2], y: t[3] }; });
+
+  var box = one('[data-book-box]'), pic = one('[data-b-pic]'), body = one('[data-b-body]'), bar = one('[data-b-bar]'), sum = one('[data-b-sum]'), next = one('[data-b-next]'), steps = $('[data-b-steps] li');
+  var st = { s: [], m: null, cat: 'hair', step: 1, lock: false };
+
+  function rub(n) { return String(n).replace(/(\d)(\d{3})$/, '$1\u00a0$2') + '\u00a0₽'; }
+  function dur(m) { var h = Math.floor(m / 60); m %= 60; return [h ? h + '\u00a0ч' : '', m ? m + '\u00a0мин' : ''].filter(Boolean).join('\u00a0'); }
+  function total(k) { return st.s.reduce(function (a, id) { return a + S[id][k]; }, 0); }
+  function url() { return Y + 'select-time?o=m' + M[st.m].y + st.s.map(function (id) { return 's' + S[id].y; }).join(''); }
+
+  function photo(src, man) {
+    var last = pic.lastElementChild;
+    if (last && last.getAttribute('src') === src) return;
+    var im = new Image(); im.alt = ''; im.src = src; if (man) im.setAttribute('data-man', '');
+    pic.appendChild(im);
+    (im.decode ? im.decode() : Promise.resolve()).catch(function () {}).then(function () {
+      im.className = 'is-on';
+      setTimeout(function () { while (pic.firstElementChild !== im && im.parentNode) pic.removeChild(pic.firstElementChild); }, 520);
+    });
+  }
+  function foot() {
+    var n = st.s.length;
+    next.disabled = !n;
+    sum.innerHTML = n ? '<span>' + rub(total('p')) + '</span><small>' + dur(total('m')) + '</small>' : 'Выберите услугу';
+  }
+  function draw() {
+    box.setAttribute('data-step', st.step);
+    steps.forEach(function (li, i) {
+      li.classList.toggle('is-on', i < st.step); li.classList.toggle('is-done', i + 1 < st.step && !(i === 1 && st.lock));
+      one('button', li).setAttribute('aria-current', i + 1 === st.step ? 'step' : 'false');
+    });
+    bar.hidden = st.step !== 1; body.scrollTop = 0;
+    if (st.step === 1) one1(); else if (st.step === 2) two(); else three();
+  }
+  function one1() {
+    var cats = DATA.cats.filter(function (c) { return !st.lock || (st.m === 'sayad') === (c[0] === 'nails'); });
+    if (!cats.some(function (c) { return c[0] === st.cat; })) st.cat = cats[0][0];
+    photo('img/p-' + st.cat + '.webp');
+    body.innerHTML = '<h2 tabindex="-1">' + (st.lock && M[st.m].d ? 'Что сделать у\u00a0' + M[st.m].g + '?' : 'Что делаем?') + '</h2>' +
+      (cats.length > 1 ? '<div class="bcats">' + cats.map(function (c) { return '<button type="button" data-c="' + c[0] + '" aria-pressed="' + (c[0] === st.cat) + '">' + c[1] + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="blist">' + CAT[st.cat][2].map(function (s) {
+        return '<label><input type="checkbox" value="' + s[0] + '"' + (st.s.indexOf(s[0]) >= 0 ? ' checked' : '') + '><span>' + s[1] + '<small>' + dur(s[3]) + '</small></span><b>' + rub(s[2]) + '</b></label>';
+      }).join('') + '</div>';
+    foot();
+  }
+  function two() {
+    photo('img/s-timur.webp', true);
+    body.innerHTML = '<h2 tabindex="-1">К\u00a0кому вас записать?</h2><div class="bteam">' + DATA.team.filter(function (t) { return t[0] !== 'sayad'; }).map(function (t) {
+      return '<button type="button" data-who="' + t[0] + '"><i><img src="img/f-' + t[0] + '.webp" width="360" height="360" alt=""></i>' + t[1] + '</button>';
+    }).join('') + '<button class="bany" type="button" data-who="any">Кто раньше свободен</button></div>';
+  }
+  function three() {
+    var any = st.m === 'any';
+    photo(any ? 'img/sign-900.webp' : 'img/m-' + st.m + '.webp', !any);
+    body.innerHTML = '<h2 tabindex="-1">Осталось выбрать время</h2><div class="ticket"><div class="ticket__a"><svg aria-hidden="true"><use href="#crest"/></svg>' +
+      '<h3>' + st.s.map(function (id) { return S[id].n; }).join(', ') + '</h3><dl><dt>Мастер</dt><dd>' + M[st.m].n + '</dd><dt>Займёт</dt><dd>' + dur(total('m')) + '</dd><dt>Адрес</dt><dd>Акулиничева,\u00a08</dd></dl></div>' +
+      '<div class="ticket__b"><b>' + rub(total('p')) + '</b><a class="btn btn--ink" href="' + url() + '" target="_blank" rel="noopener">Выбрать время</a></div></div>' +
+      '<p class="after">Откроется расписание Bronson: мастер и\u00a0услуги уже выбраны, нажмите на\u00a0свободный час.</p>';
+  }
+  function go(n) { st.step = n; draw(); var h = one('h2', body); if (h) h.focus({ preventScroll: true }); }
+
+  body.addEventListener('change', function (e) {
+    var id = e.target.value; if (!S[id]) return;
+    if (!e.target.checked) st.s = st.s.filter(function (x) { return x !== id; });
+    else {
+      /* one haircut at a time; nails are another master, so another booking */
+      st.s = st.s.filter(function (x) { return !(S[id].g && S[x].g === S[id].g) && (S[x].c === 'nails') === (S[id].c === 'nails'); });
+      if (id === 'cutbeard') st.s = st.s.filter(function (x) { return x !== 'beard'; });
+      if (id === 'beard') st.s = st.s.filter(function (x) { return x !== 'cutbeard'; });
+      st.s.push(id);
+    }
+    $('input', body).forEach(function (i) { i.checked = st.s.indexOf(i.value) >= 0; });
+    foot();
+  });
+  body.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.c) { st.cat = b.dataset.c; one1(); one('[data-c="' + st.cat + '"]', body).focus({ preventScroll: true }); }
+    if (b.dataset.who) { st.m = b.dataset.who; go(3); }
+  });
+  body.addEventListener('pointerover', function (e) {
+    var b = e.pointerType === 'mouse' && e.target.closest('[data-who]');
+    if (b) photo(b.dataset.who === 'any' ? 'img/sign-900.webp' : 'img/m-' + b.dataset.who + '.webp', b.dataset.who !== 'any');
+  });
+  next.addEventListener('click', function () {
+    if (!st.s.length) return;
+    var nails = S[st.s[0]].c === 'nails';
+    if (nails) st.m = 'sayad'; else if (!st.lock && st.m === 'sayad') st.m = null;
+    go(nails || st.lock ? 3 : 2);
+  });
+  steps.forEach(function (li, i) {
+    one('button', li).addEventListener('click', function () {
+      if (!li.classList.contains('is-done')) return;
+      go(i === 1 && S[st.s[0]].c === 'nails' ? 1 : i + 1);
+    });
+  });
+  var GEN = { timur: 'Тимура', gulya: 'Гули', marat: 'Марата', islam: 'Ислама', dzhamal: 'Джамала', asya: 'Аси', sayad: 'Саяда' };
+  Object.keys(GEN).forEach(function (k) { M[k].g = GEN[k]; });
+
+  function book(e) {
+    var a = e.currentTarget, s = a.dataset.s, m = a.dataset.m;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !box.showModal) return;   /* plain link to YCLIENTS */
+    e.preventDefault();
+    st = { s: s ? [s] : [], m: m || null, cat: s ? S[s].c : 'hair', step: 1, lock: !!m };
+    if (!openBox(box)) return;
+    pic.innerHTML = '';
+    if (s && S[s].c === 'nails') { st.m = 'sayad'; go(3); } else go(s ? 2 : 1);
+  }
+  $('[data-book], [data-m], [data-s]').forEach(function (a) { a.addEventListener('click', book); });
 })();
